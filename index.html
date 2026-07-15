@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>Kharcha Tracker</title>
+<meta name="theme-color" content="#3A2E27" />
+<link rel="manifest" href="manifest.json" />
+<link rel="apple-touch-icon" href="icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Kharcha" />
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: ui-sans-serif, system-ui, -apple-system, sans-serif;
+    background: #F3ECDC;
+    color: #3A2E27;
+    padding-bottom: 78px;
+  }
+  #app { max-width: 480px; margin: 0 auto; position: relative; min-height: 100vh; }
+  header { padding: 22px 20px 16px; position: relative; }
+  .header-rule { position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: linear-gradient(90deg, #7A2E2E, #A87C2D 40%, #4B6A4F 70%, #3B5B76); }
+  .eyebrow { font-size: 12px; color: #A87C2D; letter-spacing: 1px; }
+  h1 { font-family: Georgia, serif; font-size: 24px; font-weight: 700; display: inline; margin-left: 8px; }
+  .subtitle { font-size: 12.5px; color: #8A7B63; margin-top: 4px; }
+  main { padding: 0 16px; }
+  .install-banner { display:none; align-items:center; justify-content:space-between; gap:10px;
+    background:#A87C2D; color:#fff; padding:10px 14px; border-radius:10px; margin-bottom:14px; font-size:13px; }
+  .install-banner button { background:#3A2E27; color:#F3ECDC; border:none; border-radius:8px; padding:7px 12px; font-size:12.5px; font-weight:700; }
+  .section-title { font-size: 14px; font-weight: 700; margin: 18px 0 10px; border-left: 3px solid #A87C2D; padding-left: 8px; }
+  .month-row { display:flex; align-items:center; gap:8px; margin-bottom:14px; }
+  select, input, .chip, button { font-family: inherit; }
+  select { border:1px solid #D8CBB0; border-radius:8px; padding:6px 10px; font-size:13px; background:#fff; font-weight:600; color:#3A2E27; }
+  .total-card { background:#3A2E27; border-radius:14px; padding:18px 20px; margin-bottom:14px; }
+  .total-label { color:#D8CBB0; font-size:12.5px; }
+  .total-amount { color:#F3ECDC; font-size:32px; font-family: Georgia, serif; font-weight:700; margin-top:2px; }
+  .top-badge { margin-top:10px; display:inline-block; background:#A87C2D33; color:#EAD9AE; font-size:12px; padding:4px 10px; border-radius:20px; }
+  .cat-row { display:flex; align-items:center; gap:10px; background:#fff; border:1px solid #E4D8BF; border-radius:12px; padding:10px 12px; margin-bottom:8px; }
+  .cat-icon { width:34px; height:34px; border-radius:9px; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; }
+  .cat-name { font-weight:600; font-size:14px; }
+  .cat-note { font-size:11px; color:#8A7B63; }
+  .cat-amt { font-weight:700; font-family: Consolas, monospace; margin-left:auto; }
+  .bartrack { height:6px; background:#E4D8BF; border-radius:4px; overflow:hidden; margin-top:3px; }
+  .barfill { height:100%; border-radius:4px; }
+  .subrow { display:flex; justify-content:space-between; font-size:12.5px; margin-bottom:3px; }
+  .subrow span:last-child { font-family: Consolas, monospace; }
+  .empty-note { font-size:13px; color:#8A7B63; padding:16px 4px; text-align:center; }
+  .tx-row { display:flex; align-items:center; gap:10px; background:#fff; border:1px solid #EEE5D0; border-radius:10px; padding:9px 10px; margin-bottom:7px; }
+  .tx-dot { width:8px; height:8px; border-radius:4px; flex-shrink:0; }
+  .tx-title { font-size:13.5px; font-weight:600; }
+  .tx-sub { font-size:11px; color:#8A7B63; }
+  .tx-amt { font-family: Consolas, monospace; font-weight:700; margin-left:auto; margin-right:6px; }
+  .icon-btn { background:none; border:none; padding:4px; cursor:pointer; font-size:15px; color:#A63D40; }
+  .main-grid { display:grid; grid-template-columns: repeat(2,1fr); gap:10px; margin-bottom:6px; }
+  .main-card { display:flex; flex-direction:column; align-items:center; padding:14px 8px; border-radius:12px; border:1.5px solid #E4D8BF; background:#fff; cursor:pointer; font-size:11.5px; font-weight:500; }
+  .main-card .ic { font-size:20px; margin-bottom:4px; }
+  .main-card.active { font-weight:700; }
+  .sub-wrap { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:6px; }
+  .chip { font-size:12.5px; padding:7px 12px; border-radius:20px; border:1.5px solid #D8CBB0; background:#fff; color:#3A2E27; cursor:pointer; }
+  .chip.active { background:#3A2E27; color:#F3ECDC; border-color:#3A2E27; }
+  .form-card { background:#fff; border:1px solid #E4D8BF; border-radius:14px; padding:16px; margin-top:12px; }
+  label.field-label { font-size:12px; color:#8A7B63; display:block; margin-bottom:5px; margin-top:12px; font-weight:600; }
+  .field-label:first-child { margin-top: 0; }
+  input[type=text], input[type=number], input[type=date] { width:100%; border:1px solid #D8CBB0; border-radius:9px; padding:10px 12px; font-size:14.5px; background:#FBF8F0; color:#3A2E27; }
+  .save-btn { width:100%; margin-top:18px; background:#3A2E27; color:#F3ECDC; border:none; border-radius:10px; padding:12px; font-size:14.5px; font-weight:700; cursor:pointer; }
+  .udhar-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:8px; }
+  .udhar-card { background:#fff; border:1.5px solid; border-radius:12px; padding:10px 12px; }
+  .udhar-label { font-size:10.5px; color:#8A7B63; font-weight:600; }
+  .udhar-amt { font-size:17px; font-weight:700; font-family: Georgia, serif; margin-top:2px; }
+  .status-pill { font-size:10px; font-weight:700; padding:2px 8px; border-radius:10px; border:none; margin-top:3px; cursor:pointer; }
+  nav { position:fixed; bottom:0; left:50%; transform:translateX(-50%); width:100%; max-width:480px; background:#3A2E27; display:flex; justify-content:space-around; padding:10px 0 14px; border-top-left-radius:16px; border-top-right-radius:16px; }
+  nav button { background:none; border:none; display:flex; flex-direction:column; align-items:center; color:#B9AA8D; font-size:11px; cursor:pointer; position:relative; }
+  nav button.active { color:#A87C2D; font-weight:700; }
+  nav button .navic { font-size:19px; margin-bottom:2px; }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <div class="header-rule"></div>
+    <span class="eyebrow">LEDGER BOOK</span><h1>Home Expense Ledger</h1>
+    <p class="subtitle">Household, Personal, Shop and Vehicle — all in one place</p>
+  </header>
+
+  <main>
+    <div class="install-banner" id="installBanner">
+      <span>Install this as an app on your phone</span>
+      <button id="installBtn">Install</button>
+    </div>
+
+    <div id="dashboardTab"></div>
+    <div id="addTab" class="hidden"></div>
+    <div id="udharTab" class="hidden"></div>
+  </main>
+
+  <nav>
+    <button id="navDashboard" class="active"><span class="navic">📊</span>Dashboard</button>
+    <button id="navAdd"><span class="navic">➕</span>Add Expense</button>
+    <button id="navUdhar"><span class="navic">💰</span>Loan Ledger</button>
+  </nav>
+</div>
+
+<script>
+/* ---------- Data layer (localStorage) ---------- */
+const LS_TX = "gk_transactions";
+const LS_UDHAR = "gk_udhar";
+
+function loadTx() { try { return JSON.parse(localStorage.getItem(LS_TX)) || []; } catch(e){ return []; } }
+function saveTx(list) { localStorage.setItem(LS_TX, JSON.stringify(list)); }
+function loadUdhar() { try { return JSON.parse(localStorage.getItem(LS_UDHAR)) || []; } catch(e){ return []; } }
+function saveUdhar(list) { localStorage.setItem(LS_UDHAR, JSON.stringify(list)); }
+
+let transactions = loadTx();
+let udhar = loadUdhar();
+
+/* ---------- Categories ---------- */
+const MAIN_CATS = {
+  ghar:     { label: "Household Expenses", color: "#7A2E2E", icon: "🏠",
+              subs: ["Groceries / Food","Clothes","Gas Cylinder","Dish / Cable","Home Party","Other"] },
+  personal: { label: "Personal Expenses",  color: "#A87C2D", icon: "👤",
+              subs: ["Self Investment","Party with Friends","Self Shopping","Other"] },
+  dukaan:   { label: "Shop Expenses",      color: "#4B6A4F", icon: "🏪",
+              subs: ["Shop Supplies","Shop Rent","Staff / Workers","Other"] },
+  vehicle:  { label: "Vehicle Expenses",   color: "#3B5B76", icon: "🏍️",
+              subs: ["Repair","Petrol","Service","Other"] },
+};
+const UDHAR_TYPES = {
+  borrowed: { label: "I Borrowed", color: "#A63D40" },
+  lent:     { label: "I Lent", color: "#4B6A4F" },
+  interest: { label: "Paying Interest", color: "#A87C2D" },
+  emi:      { label: "Paying Loan / EMI", color: "#3B5B76" },
+};
+
+/* ---------- Helpers ---------- */
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+function monthKey(d){ return d.slice(0,7); }
+function monthLabel(mk){ const [y,m]=mk.split("-"); return new Date(Number(y),Number(m)-1,1).toLocaleString("en-IN",{month:"long",year:"numeric"}); }
+function fmt(n){ return "₹" + Number(n||0).toLocaleString("en-IN"); }
+function uid(){ return Date.now().toString()+Math.random().toString(36).slice(2,7); }
+
+let state = { tab: "dashboard", month: todayStr().slice(0,7), addMain: "ghar", addSub: MAIN_CATS.ghar.subs[0], udharType: "borrowed" };
+
+/* ---------- Tab switching ---------- */
+function setTab(tab){
+  state.tab = tab;
+  document.getElementById("dashboardTab").classList.toggle("hidden", tab!=="dashboard");
+  document.getElementById("addTab").classList.toggle("hidden", tab!=="add");
+  document.getElementById("udharTab").classList.toggle("hidden", tab!=="udhar");
+  document.getElementById("navDashboard").classList.toggle("active", tab==="dashboard");
+  document.getElementById("navAdd").classList.toggle("active", tab==="add");
+  document.getElementById("navUdhar").classList.toggle("active", tab==="udhar");
+  renderAll();
+}
+document.getElementById("navDashboard").onclick = () => setTab("dashboard");
+document.getElementById("navAdd").onclick = () => setTab("add");
+document.getElementById("navUdhar").onclick = () => setTab("udhar");
+
+/* ---------- Dashboard ---------- */
+function renderDashboard(){
+  const months = Array.from(new Set([...transactions.map(t=>monthKey(t.date)), todayStr().slice(0,7)])).sort().reverse();
+  if(!months.includes(state.month)) state.month = months[0];
+
+  const monthTx = transactions.filter(t => monthKey(t.date) === state.month);
+  const catTotals = {}; Object.keys(MAIN_CATS).forEach(k=>catTotals[k]=0);
+  monthTx.forEach(t => catTotals[t.main] = (catTotals[t.main]||0) + Number(t.amount));
+  const grandTotal = Object.values(catTotals).reduce((a,b)=>a+b,0);
+  const topCat = Object.entries(catTotals).sort((a,b)=>b[1]-a[1])[0];
+
+  const subTotals = {};
+  monthTx.forEach(t => { const key = t.main+"::"+t.sub; subTotals[key]=(subTotals[key]||0)+Number(t.amount); });
+  const subEntries = Object.entries(subTotals).sort((a,b)=>b[1]-a[1]).slice(0,6);
+
+  let html = `
+    <div class="month-row">📅
+      <select id="monthSelect">
+        ${months.map(m=>`<option value="${m}" ${m===state.month?"selected":""}>${monthLabel(m)}</option>`).join("")}
+      </select>
+    </div>
+    <div class="total-card">
+      <div class="total-label">Total Expense This Month</div>
+      <div class="total-amount">${fmt(grandTotal)}</div>
+      ${topCat && topCat[1]>0 ? `<div class="top-badge">Highest: <b>${MAIN_CATS[topCat[0]].label}</b> — ${fmt(topCat[1])}</div>` : ""}
+    </div>
+    <h3 class="section-title">By Category</h3>
+  `;
+
+  Object.entries(MAIN_CATS).forEach(([key,cfg])=>{
+    html += `
+      <div class="cat-row">
+        <div class="cat-icon" style="background:${cfg.color}22;color:${cfg.color}">${cfg.icon}</div>
+        <div>
+          <div class="cat-name">${cfg.label}</div>
+          ${key==="vehicle" ? `<div class="cat-note">Repairs come up roughly every 2 months</div>` : ""}
+        </div>
+        <div class="cat-amt" style="color:${cfg.color}">${fmt(catTotals[key])}</div>
+      </div>`;
+  });
+
+  if(subEntries.length){
+    html += `<h3 class="section-title">Where the Money Goes Most</h3>`;
+    subEntries.forEach(([key,amt])=>{
+      const [main,sub] = key.split("::");
+      const pct = grandTotal ? Math.round((amt/grandTotal)*100) : 0;
+      html += `
+        <div style="margin-bottom:10px">
+          <div class="subrow"><span>${sub}</span><span>${fmt(amt)}</span></div>
+          <div class="bartrack"><div class="barfill" style="width:${pct}%;background:${MAIN_CATS[main].color}"></div></div>
+        </div>`;
+    });
+  }
+
+  html += `<h3 class="section-title">This Month's Entries (${monthTx.length})</h3>`;
+  if(monthTx.length===0){
+    html += `<div class="empty-note">No entries yet. Start by tapping "Add Expense".</div>`;
+  } else {
+    monthTx.forEach(t=>{
+      html += `
+        <div class="tx-row">
+          <div class="tx-dot" style="background:${MAIN_CATS[t.main].color}"></div>
+          <div>
+            <div class="tx-title">${t.sub}</div>
+            <div class="tx-sub">${t.date} · ${MAIN_CATS[t.main].label}${t.note?" · "+t.note:""}</div>
+          </div>
+          <div class="tx-amt">${fmt(t.amount)}</div>
+          <button class="icon-btn" onclick="deleteTx('${t.id}')">🗑</button>
+        </div>`;
+    });
+  }
+
+  document.getElementById("dashboardTab").innerHTML = html;
+  document.getElementById("monthSelect").onchange = (e)=>{ state.month = e.target.value; renderDashboard(); };
+}
+function deleteTx(id){
+  transactions = transactions.filter(t=>t.id!==id);
+  saveTx(transactions);
+  renderDashboard();
+}
+
+/* ---------- Add Expense ---------- */
+function renderAddForm(){
+  let html = `<h3 class="section-title">What Is This Expense For?</h3><div class="main-grid">`;
+  Object.entries(MAIN_CATS).forEach(([key,cfg])=>{
+    const active = state.addMain===key;
+    html += `<button class="main-card ${active?"active":""}" style="border-color:${active?cfg.color:"#E4D8BF"};background:${active?cfg.color+"18":"#fff"}" onclick="pickMain('${key}')">
+      <span class="ic">${cfg.icon}</span>${cfg.label}</button>`;
+  });
+  html += `</div><h3 class="section-title">Choose Type</h3><div class="sub-wrap">`;
+  MAIN_CATS[state.addMain].subs.forEach(s=>{
+    const active = state.addSub===s;
+    html += `<button class="chip ${active?"active":""}" onclick="pickSub('${s.replace(/'/g,"\\'")}')">${s}</button>`;
+  });
+  html += `</div>
+    <div class="form-card">
+      <label class="field-label">Amount (₹)</label>
+      <input type="number" inputmode="decimal" id="amountInput" placeholder="0" />
+      <label class="field-label">Date</label>
+      <input type="date" id="dateInput" value="${todayStr()}" />
+      <label class="field-label">Note (optional)</label>
+      <input type="text" id="noteInput" placeholder="e.g. from the vegetable vendor" />
+      <button class="save-btn" id="saveTxBtn">Save Entry</button>
+    </div>`;
+  document.getElementById("addTab").innerHTML = html;
+  document.getElementById("saveTxBtn").onclick = submitTx;
+}
+function pickMain(key){ state.addMain = key; state.addSub = MAIN_CATS[key].subs[0]; renderAddForm(); }
+function pickSub(sub){ state.addSub = sub; renderAddForm(); }
+function submitTx(){
+  const amount = Number(document.getElementById("amountInput").value);
+  const date = document.getElementById("dateInput").value || todayStr();
+  const note = document.getElementById("noteInput").value.trim();
+  if(!amount || amount<=0) return;
+  transactions.unshift({ id: uid(), main: state.addMain, sub: state.addSub, amount, date, note });
+  saveTx(transactions);
+  const btn = document.getElementById("saveTxBtn");
+  btn.textContent = "Saved ✓";
+  setTimeout(()=>{ if(btn) btn.textContent = "Save Entry"; }, 1200);
+  document.getElementById("amountInput").value = "";
+  document.getElementById("noteInput").value = "";
+}
+
+/* ---------- Loan Ledger ---------- */
+function renderUdhar(){
+  const summary = { borrowed:0, lent:0, interest:0, emi:0, borrowedPending:0, lentPending:0 };
+  udhar.forEach(u=>{
+    summary[u.type] += Number(u.amount);
+    if(u.status==="pending"){
+      if(u.type==="borrowed") summary.borrowedPending += Number(u.amount);
+      if(u.type==="lent") summary.lentPending += Number(u.amount);
+    }
+  });
+
+  let html = `<h3 class="section-title">Loan Ledger</h3>
+    <div class="udhar-grid">
+      <div class="udhar-card" style="border-color:#A63D40"><div class="udhar-label">I Owe (Pending)</div><div class="udhar-amt" style="color:#A63D40">${fmt(summary.borrowedPending)}</div></div>
+      <div class="udhar-card" style="border-color:#4B6A4F"><div class="udhar-label">Owed To Me (Pending)</div><div class="udhar-amt" style="color:#4B6A4F">${fmt(summary.lentPending)}</div></div>
+      <div class="udhar-card" style="border-color:#A87C2D"><div class="udhar-label">Interest Paid (Total)</div><div class="udhar-amt" style="color:#A87C2D">${fmt(summary.interest)}</div></div>
+      <div class="udhar-card" style="border-color:#3B5B76"><div class="udhar-label">Loan/EMI Paid (Total)</div><div class="udhar-amt" style="color:#3B5B76">${fmt(summary.emi)}</div></div>
+    </div>
+    <div class="form-card">
+      <label class="field-label">Entry Type</label>
+      <div class="sub-wrap">`;
+  Object.entries(UDHAR_TYPES).forEach(([key,cfg])=>{
+    const active = state.udharType===key;
+    html += `<button class="chip ${active?"active":""}" style="background:${active?cfg.color:"#fff"};color:${active?"#fff":"#3A2E27"};border-color:${active?cfg.color:"#D8CBB0"}" onclick="pickUdharType('${key}')">${cfg.label}</button>`;
+  });
+  html += `</div>
+      <label class="field-label">Person / Bank Name</label>
+      <input type="text" id="personInput" placeholder="e.g. Rahul, HDFC Bank" />
+      <label class="field-label">Amount</label>
+      <input type="number" inputmode="decimal" id="udharAmountInput" placeholder="0" />
+      <label class="field-label">Date</label>
+      <input type="date" id="udharDateInput" value="${todayStr()}" />
+      <label class="field-label">Note (optional)</label>
+      <input type="text" id="udharNoteInput" />
+      <button class="save-btn" id="saveUdharBtn">Save Entry</button>
+    </div>
+    <h3 class="section-title">All Entries</h3>`;
+
+  if(udhar.length===0){
+    html += `<div class="empty-note">No loan entries yet.</div>`;
+  } else {
+    udhar.forEach(u=>{
+      const cfg = UDHAR_TYPES[u.type];
+      html += `
+        <div class="tx-row">
+          <div class="tx-dot" style="background:${cfg.color}"></div>
+          <div>
+            <div class="tx-title">${u.person} — ${cfg.label}</div>
+            <div class="tx-sub">${u.date}${u.note?" · "+u.note:""}</div>
+          </div>
+          <div style="text-align:right;margin-right:6px">
+            <div class="tx-amt" style="margin:0">${fmt(u.amount)}</div>
+            ${(u.type==="borrowed"||u.type==="lent") ? `<button class="status-pill" style="background:${u.status==="paid"?"#4B6A4F22":"#A63D4022"};color:${u.status==="paid"?"#4B6A4F":"#A63D40"}" onclick="toggleUdharStatus('${u.id}')">${u.status==="paid"?"Settled":"Pending"}</button>` : ""}
+          </div>
+          <button class="icon-btn" onclick="deleteUdhar('${u.id}')">🗑</button>
+        </div>`;
+    });
+  }
+
+  document.getElementById("udharTab").innerHTML = html;
+  document.getElementById("saveUdharBtn").onclick = submitUdhar;
+}
+function pickUdharType(key){ state.udharType = key; renderUdhar(); }
+function submitUdhar(){
+  const person = document.getElementById("personInput").value.trim();
+  const amount = Number(document.getElementById("udharAmountInput").value);
+  const date = document.getElementById("udharDateInput").value || todayStr();
+  const note = document.getElementById("udharNoteInput").value.trim();
+  if(!person || !amount || amount<=0) return;
+  udhar.unshift({ id: uid(), type: state.udharType, person, amount, date, note, status: "pending" });
+  saveUdhar(udhar);
+  renderUdhar();
+}
+function toggleUdharStatus(id){
+  udhar = udhar.map(u => u.id===id ? {...u, status: u.status==="paid"?"pending":"paid"} : u);
+  saveUdhar(udhar);
+  renderUdhar();
+}
+function deleteUdhar(id){
+  udhar = udhar.filter(u=>u.id!==id);
+  saveUdhar(udhar);
+  renderUdhar();
+}
+
+/* ---------- Render orchestration ---------- */
+function renderAll(){
+  if(state.tab==="dashboard") renderDashboard();
+  if(state.tab==="add") renderAddForm();
+  if(state.tab==="udhar") renderUdhar();
+}
+renderAll();
+
+/* ---------- PWA install prompt ---------- */
+let deferredPrompt;
+window.addEventListener("beforeinstallprompt", (e)=>{
+  e.preventDefault();
+  deferredPrompt = e;
+  document.getElementById("installBanner").style.display = "flex";
+});
+document.getElementById("installBtn").onclick = async ()=>{
+  if(!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null;
+  document.getElementById("installBanner").style.display = "none";
+};
+window.addEventListener("appinstalled", ()=>{
+  document.getElementById("installBanner").style.display = "none";
+});
+
+/* ---------- Service worker ---------- */
+if("serviceWorker" in navigator){
+  window.addEventListener("load", ()=>{
+    navigator.serviceWorker.register("service-worker.js").catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
